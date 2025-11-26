@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Query Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2332 0%, #0d1117 50%, #1a1f2e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #2d4a7c;
+            box-shadow: 0 0 0 3px rgba(45, 74, 124, 0.15);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .query-type-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .query-type-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .query-type-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .query-type-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2d4a7c 0%, #1a3a5f 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 20px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(45, 74, 124, 0.4);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .result-label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .sql-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 100px;
+            border: 2px solid #333;
+        }
+
+        .btn-copy {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .btn-copy:hover {
+            background: #218838;
+        }
+
+        .btn-copy:active {
+            transform: scale(0.98);
+        }
+
+        .info-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preset-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #e8f0f8;
+            color: #2d4a7c;
+            border: 2px solid #2d4a7c;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .preset-btn:hover {
+            background: #2d4a7c;
+            color: white;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            max-height: 60px;
+            max-width: 200px;
+            height: auto;
+            width: auto;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-container">
+            <img src="assets/logo-omi.png" alt="OmiGroup Logo" class="logo">
+        </div>
+        <h1>🔧 SQL Query Generator</h1>
+        <p class="subtitle">Nhập dữ liệu và query mẫu với placeholder ? để tạo câu SQL tự động</p>
+
+        <form id="sqlForm">
+            <div class="form-group">
+                <label for="queryTemplate">1. Câu Query Mẫu (sử dụng ? làm placeholder):</label>
+                <textarea id="queryTemplate" rows="5" placeholder="Ví dụ: SELECT category, action, label from table_1 WHERE category = ? AND action = ? AND label = ?"></textarea>
+                <p class="info-text">Sử dụng dấu ? để đánh dấu vị trí sẽ thay thế bằng dữ liệu</p>
+            </div>
+
+            <div class="form-group">
+                <label for="dataInput">2. Dữ liệu đầu vào (mỗi dòng một giá trị):</label>
+                <textarea id="dataInput" rows="5" placeholder="Ví dụ:&#10;PS-152_00&#10;タップ_ボタン&#10;閉じる"></textarea>
+                <p class="info-text">Mỗi dòng là một giá trị, sẽ được thay thế vào placeholder ? theo thứ tự. SQL sẽ tự động tạo khi có dữ liệu.</p>
+            </div>
+
+            <div class="form-group">
+                <button type="button" class="preset-btn" onclick="loadPreset()">📋 Load Preset Example</button>
+            </div>
+        </form>
+
+        <div class="result-section" id="resultSection" style="display: none;">
+            <label class="result-label">Kết quả SQL:</label>
+            <div class="sql-output" id="sqlOutput"></div>
+            <button type="button" class="btn-copy" id="copyBtn">📋 Sao chép SQL</button>
+        </div>
+    </div>
+
+    <script>
+        // Load preset values
+        function loadPreset() {
+            document.getElementById('queryTemplate').value = "SELECT DISTINCT category, action, label FROM tdapp_ios WHERE category = ? AND action = ? AND label = ?";
+            document.getElementById('dataInput').value = "PS-152_00\nタップ_ボタン\n閉じる";
+            generateSQL();
+        }
+
+        // Debounce function để tránh generate quá nhiều lần
+        let debounceTimer;
+        function debounce(func, wait) {
+            return function(...args) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        // Auto-generate SQL khi có thay đổi
+        const queryTemplateInput = document.getElementById('queryTemplate');
+        const dataInput = document.getElementById('dataInput');
+        
+        const autoGenerate = debounce(function() {
+            generateSQL();
+        }, 300);
+
+        queryTemplateInput.addEventListener('input', autoGenerate);
+        dataInput.addEventListener('input', autoGenerate);
+
+        // Xử lý paste từ Google Sheets - tự động chuyển tab thành newline
+        dataInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            
+            // Lấy dữ liệu từ clipboard
+            const pastedData = (e.clipboardData || window.clipboardData).getData('text');
+            
+            // Xử lý dữ liệu: chuyển tab và nhiều space thành newline
+            // Google Sheets thường dùng tab để phân cách cột, nhưng trong trường hợp này
+            // chúng ta muốn mỗi giá trị trên một dòng
+            let processedData = pastedData;
+            
+            // Chuyển tab thành newline
+            processedData = processedData.replace(/\t/g, '\n');
+            
+            // Loại bỏ các dòng trống thừa và trim từng dòng
+            processedData = processedData.split('\n')
+                .map(line => line.trim())
+                .filter(line => line !== '')
+                .join('\n');
+            
+            // Set giá trị vào textarea
+            const currentValue = dataInput.value;
+            const cursorPos = dataInput.selectionStart;
+            const textBefore = currentValue.substring(0, cursorPos);
+            const textAfter = currentValue.substring(dataInput.selectionEnd);
+            
+            dataInput.value = textBefore + processedData + textAfter;
+            
+            // Đặt cursor ở cuối dữ liệu vừa dán
+            const newCursorPos = cursorPos + processedData.length;
+            dataInput.setSelectionRange(newCursorPos, newCursorPos);
+            
+            // Trigger generate SQL
+            generateSQL();
+        });
+
+        function escapeSQLValue(value) {
+            value = value.trim();
+            
+            // Kiểm tra nếu giá trị là số (integer hoặc float) thì không cần dấu nháy
+            if (!isNaN(value) && value !== '' && !isNaN(parseFloat(value))) {
+                return value;
+            }
+            
+            // Kiểm tra nếu giá trị là NULL (case insensitive)
+            if (value.toUpperCase() === 'NULL') {
+                return 'NULL';
+            }
+            
+            // Kiểm tra nếu giá trị là boolean
+            if (value.toUpperCase() === 'TRUE' || value.toUpperCase() === 'FALSE') {
+                return value.toUpperCase();
+            }
+            
+            // Nếu là chuỗi, thêm dấu nháy đơn và escape dấu nháy trong chuỗi
+            return "'" + value.replace(/'/g, "''") + "'";
+        }
+
+        function parseDataInput(dataInput) {
+            // Tách dữ liệu theo từng dòng và trim từng giá trị, loại bỏ dòng trống
+            return dataInput.split('\n')
+                .map(val => val.trim())
+                .filter(val => val !== '');
+        }
+
+        function escapeRegexSpecialChars(str) {
+            // Escape các ký tự đặc biệt trong regex
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function removeTrailingConditions(sql, remainingPlaceholders) {
+            // Nếu không còn placeholder nào, không cần xử lý
+            if (remainingPlaceholders === 0) {
+                return sql;
+            }
+
+            let result = sql;
+            
+            // Loại bỏ từng điều kiện thừa từ cuối lên
+            for (let i = 0; i < remainingPlaceholders; i++) {
+                // Tìm vị trí của placeholder ? cuối cùng
+                const lastPlaceholderIndex = result.lastIndexOf('?');
+                
+                if (lastPlaceholderIndex === -1) {
+                    break;
+                }
+                
+                // Tìm phần trước placeholder
+                const textBefore = result.substring(0, lastPlaceholderIndex);
+                const textAfter = result.substring(lastPlaceholderIndex + 1);
+                
+                // Tìm từ cuối lên: tìm AND hoặc OR gần nhất trước placeholder
+                // Tìm pattern: \s+(AND|OR)\s+[column]\s*[operator]\s*\?
+                
+                // Tìm tất cả các vị trí có AND hoặc OR
+                const andOrPattern = /\s+(AND|OR)\s+/gi;
+                const matches = [];
+                let match;
+                
+                // Reset và tìm tất cả
+                andOrPattern.lastIndex = 0;
+                while ((match = andOrPattern.exec(textBefore)) !== null) {
+                    matches.push(match.index);
+                }
+                
+                // Lấy vị trí AND/OR cuối cùng (gần placeholder nhất)
+                let andOrIndex = -1;
+                if (matches.length > 0) {
+                    andOrIndex = matches[matches.length - 1];
+                }
+                
+                if (andOrIndex !== -1) {
+                    // Loại bỏ từ vị trí AND/OR đến hết placeholder
+                    result = textBefore.substring(0, andOrIndex) + textAfter;
+                } else {
+                    // Nếu không tìm thấy AND/OR, tìm pattern đơn giản: column = ?
+                    // Tìm từ cuối lên để tìm column name gần nhất
+                    const simplePattern = /[a-zA-Z_][a-zA-Z0-9_.]*\s*[=<>!]+[=<>]*\s*\?/;
+                    const simpleMatch = textBefore.match(simplePattern);
+                    
+                    if (simpleMatch) {
+                        const matchIndex = textBefore.lastIndexOf(simpleMatch[0]);
+                        result = textBefore.substring(0, matchIndex) + textAfter;
+                    } else {
+                        // Nếu không tìm thấy, chỉ loại bỏ placeholder
+                        result = textBefore + textAfter;
+                    }
+                }
+            }
+            
+            // Loại bỏ các khoảng trắng thừa
+            result = result.replace(/\s+/g, ' ').trim();
+            
+            return result;
+        }
+
+        function generateSQL() {
+            const placeholder = '?'; // Hardcode placeholder là ?
+            const queryTemplate = document.getElementById('queryTemplate').value.trim();
+            const dataInput = document.getElementById('dataInput').value.trim();
+            
+            // Nếu không có query template hoặc data input, ẩn result
+            if (!queryTemplate || !dataInput) {
+                document.getElementById('resultSection').style.display = 'none';
+                return;
+            }
+
+            // Đếm số lượng placeholder trong query
+            const placeholderCount = (queryTemplate.match(/\?/g) || []).length;
+            
+            if (placeholderCount === 0) {
+                document.getElementById('sqlOutput').textContent = '⚠️ Query mẫu không có placeholder ? nào!';
+                document.getElementById('resultSection').style.display = 'block';
+                return;
+            }
+
+            // Parse dữ liệu đầu vào (theo từng dòng)
+            const values = parseDataInput(dataInput);
+            
+            if (values.length === 0) {
+                document.getElementById('resultSection').style.display = 'none';
+                return;
+            }
+            
+            // Nếu số giá trị nhiều hơn số placeholder, báo lỗi
+            if (values.length > placeholderCount) {
+                document.getElementById('sqlOutput').textContent = `⚠️ Số lượng giá trị (${values.length}) nhiều hơn số lượng placeholder ? (${placeholderCount})!`;
+                document.getElementById('resultSection').style.display = 'block';
+                return;
+            }
+
+            // Thay thế các placeholder ? bằng các giá trị đã escape (chỉ thay số lượng tương ứng)
+            let sql = queryTemplate;
+            values.forEach(value => {
+                const escapedValue = escapeSQLValue(value);
+                sql = sql.replace('?', escapedValue);
+            });
+
+            // Nếu số giá trị ít hơn số placeholder, loại bỏ các điều kiện thừa
+            if (values.length < placeholderCount) {
+                const remainingPlaceholders = placeholderCount - values.length;
+                sql = removeTrailingConditions(sql, remainingPlaceholders);
+            }
+
+            // Display result
+            document.getElementById('sqlOutput').textContent = sql;
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        // Copy to clipboard
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const sqlText = document.getElementById('sqlOutput').textContent;
+            navigator.clipboard.writeText(sqlText).then(function() {
+                const btn = document.getElementById('copyBtn');
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Đã sao chép!';
+                btn.style.background = '#28a745';
+                setTimeout(function() {
+                    btn.textContent = originalText;
+                    btn.style.background = '#28a745';
+                }, 2000);
+            }).catch(function(err) {
+                alert('Không thể sao chép: ' + err);
+            });
+        });
+    </script>
+</body>
+</html>
